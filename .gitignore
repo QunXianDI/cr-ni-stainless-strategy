@@ -1,0 +1,10 @@
+node_modules/
+.screenshots/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+~$*
+memory.md
+output/_report*/
+output/_daily_tmp/

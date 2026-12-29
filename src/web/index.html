@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>铬 · 镍 · 不锈钢 交易策略系统</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">铬</span><span>铬镍不锈钢 · 策略驾驶舱</span></div>
+  <nav class="nav">
+    <a href="#overview" class="active">总览雷达</a>
+    <a href="#outright">单边策略</a>
+    <a href="#calendar">跨月套利</a>
+    <a href="#cross">跨品种套利</a>
+    <a href="#rawmix">原料结构</a>
+    <a href="#fundamentals">基本面</a>
+    <a href="#portfolio">回测与风控</a>
+  </nav>
+  <div class="top-meta">
+    <a class="pill" href="nickel_chain.html" target="_blank" style="text-decoration:none;color:inherit;">镍全产业链图谱 ↗</a>
+    <span class="pill live"><i></i>实时快照 <span id="top-time" class="num">—</span></span>
+    <span class="pill">日线 <span id="top-date" class="num">—</span></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- HERO -->
+  <section id="overview" class="hero">
+    <div class="hero-card">
+      <div class="hero-top">
+        <div>
+          <div class="eyebrow">Chromium · Nickel · Stainless Steel Trading Desk</div>
+          <h1>铬 · 镍 · 不锈钢<br><em>交易策略系统</em></h1>
+          <p class="lead">从期货盘面出发，融合期限结构、基差、库存与成本利润，系统扫描单边、跨月与跨品种机会。所有信号基于历史数据可复现回测，盘面实时快照辅助执行。</p>
+        </div>
+        <div class="hero-meta">
+          <span class="pill"><i></i>现货/基本面 <span id="meta-spot" class="num">—</span></span>
+          <span class="pill"><i></i>成本模型 R² <span id="meta-r2" class="num">—</span></span>
+          <span class="pill"><i></i>样本 <span id="meta-sample" class="num">—</span></span>
+        </div>
+      </div>
+      <div class="ticker-grid" id="ticker-grid"></div>
+
+      <div class="radar-head">
+        <h3>今日机会雷达</h3>
+        <span class="hint">综合打分 / 价差 z-score / 估值偏离，点击卡片跳转对应模块</span>
+      </div>
+      <div class="radar" id="radar"></div>
+    </div>
+  </section>
+
+  <!-- OUTRIGHT -->
+  <section id="outright" class="section">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title"><span class="sec-no">01 / OUTRIGHT</span><h2>单边策略</h2></div>
+        <div class="sec-sub">趋势动量 30% · 期限结构 15% · 基差/估值 30% · 基本面驱动 25%；|综合分| ≥ 25 触发，回落至 5 离场</div>
+      </div>
+      <div class="tabs" id="out-tabs">
+        <button data-p="SS" class="on">不锈钢 SS</button>
+        <button data-p="NI">沪镍 NI</button>
+      </div>
+    </div>
+    <div id="out-content"></div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section id="calendar" class="section">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title"><span class="sec-no">02 / CALENDAR</span><h2>跨月套利</h2></div>
+        <div class="sec-sub">三条主线：① 无风险窗口（远月升水 vs 全额持有成本）② 主力—次主力价差（持仓量识别 + z-score）③ 基本面近远月强弱（基差/库存/成本利润/供给）</div>
+      </div>
+      <div class="tabs" id="cal-tabs">
+        <button data-p="SS" class="on">不锈钢 SS</button>
+        <button data-p="NI">沪镍 NI</button>
+      </div>
+    </div>
+    <div class="cal-top">
+      <div class="card chart-card">
+        <div class="chart-title">当前期限结构 <span id="term-sub">实时快照 · 元/吨</span></div>
+        <div id="term-chart" class="chart md"></div>
+      </div>
+      <div class="card card-pad arb-panel" id="arb-panel"></div>
+    </div>
+    <div class="pair-detail" style="margin-top:16px">
+      <div class="card chart-card">
+        <div class="chart-title"><span id="pair-detail-title">主力—次主力价差</span><span class="hint">近 180 个交易日 · 均值 ±1.5σ 通道 · 下方为 z-score</span></div>
+        <div id="pair-chart" class="chart" style="height:340px"></div>
+      </div>
+      <div class="card card-pad">
+        <div style="font-size:13px;font-weight:650;margin-bottom:10px">主力—次主力价差信号与解读</div>
+        <div class="kv-grid" id="pair-kv"></div>
+        <div id="pair-notes" class="logic-note"></div>
+      </div>
+    </div>
+    <div class="cal-lower">
+      <div class="card card-pad">
+        <div class="card-title-row"><div><h4 class="mini-title">基本面近远月强弱</h4><p class="mini-sub">正分 = 近月强于远月（利于正套）；负分 = 远月强于近月（利于反套）；滞后指标自动剔除并重新归一化权重</p></div></div>
+        <div class="nf-grid" id="nf-grid"></div>
+      </div>
+      <div class="card card-pad research-card" id="cal-research"></div>
+    </div>
+    <div class="card card-pad" style="margin-top:16px">
+      <div class="card-title-row"><div><h4 class="mini-title">全期限无风险窗口扫描</h4><p class="mini-sub">按「距无风险窗口差额」由近到远排序；差额 = 当前价差 − (−理论持有成本)；≤ 0 表示远月升水已覆盖资金+仓储+交割成本</p></div><span class="tag neutral">日线口径</span></div>
+      <div style="overflow-x:auto"><table class="compare scan-table" id="arb-scan"></table></div>
+    </div>
+  </section>
+
+  <!-- CROSS -->
+  <section id="cross" class="section">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title"><span class="sec-no">03 / RELATIVE VALUE</span><h2>跨品种套利</h2></div>
+        <div class="sec-sub">用成本价差法：纯镍价格 − 不锈钢隐含镍成本，按 8% 镍含量配比 SS-NI，辅以成本公式拆解与 NPI—沪镍折算价差监控</div>
+      </div>
+    </div>
+
+    <div class="cross-block">
+      <div class="card chart-card">
+        <div class="chart-title">SS-NI 成本价差与入场 z-score <span class="hint">上：成本价差（元/镍点）· 下：成本价差率 250日 z-score（±2.0σ 入场 / ±0.3σ 离场）</span></div>
+        <div id="ratio-chart" class="chart lg"></div>
+      </div>
+      <div class="card cross-info" id="ratio-info"></div>
+    </div>
+
+    <div class="cross-block">
+      <div class="card chart-card">
+        <div class="chart-title">成本公式拆解：SS 期货 vs 合理成本价 <span class="hint">上：SS 合理价 = 8%×NI + 0.36×FeCr + 2600（元/吨）· 下：溢价率 z-score</span></div>
+        <div id="cost-chart" class="chart lg"></div>
+      </div>
+      <div class="card cross-info" id="cost-info"></div>
+    </div>
+
+    <div class="cross-block">
+      <div class="card chart-card">
+        <div class="chart-title">NPI—沪镍折算价差监控 <span class="hint">沪镍 vs 高镍铁纯镍折算价 · 升水率</span></div>
+        <div id="npi-chart" class="chart lg"></div>
+      </div>
+      <div class="card cross-info" id="npi-info"></div>
+    </div>
+  </section>
+
+  <!-- RAW MATERIAL MIX -->
+  <section id="rawmix" class="section">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title"><span class="sec-no">04 / RAW MATERIAL MIX</span><h2>镍系原料结构与配方</h2></div>
+        <div class="sec-sub">从镍系原料比价、废钢使用占比与 NPI 供需出发，跟踪不锈钢厂配方在「高镍铁 / 纯镍 / FENI / 废不锈钢」之间的切换</div>
+      </div>
+      <span class="hint">价格日度 · 配方月度 · 废钢占比来自 Mysteel 样本</span>
+    </div>
+    <div class="snap-row" id="raw-summary"></div>
+    <div class="card card-pad raw-conclusion" id="raw-conclusion"></div>
+    <div class="fund-grid">
+      <div class="card fund-card">
+        <div class="fund-head"><div><h4>镍系原料折镍点价格</h4><p>高镍铁 NPI / 纯镍（沪镍÷100）/ FENI 水淬镍 / 印尼 NPI 远期（元/镍点）</p></div><span class="tag copper">元/镍点</span></div>
+        <div id="raw-price-chart" class="chart sm"></div>
+      </div>
+      <div class="card fund-card">
+        <div class="fund-head"><div><h4>NPI 较纯镍折价</h4><p>高镍铁 − 纯镍折算价（元/镍点）与折价率（%，右轴）</p></div><span class="tag" id="raw-discount-tag"></span></div>
+        <div id="raw-discount-chart" class="chart sm"></div>
+      </div>
+      <div class="card fund-card">
+        <div class="fund-head"><div><h4>不锈钢分系产量结构</h4><p>200 / 300 / 400 系月度粗钢产量（万吨）与 300 系占比（%，右轴）</p></div><span class="tag neutral">月度</span></div>
+        <div id="raw-output-chart" class="chart sm"></div>
+      </div>
+      <div class="card fund-card">
+        <div class="fund-head"><div><h4>废不锈钢使用占比</h4><p>300系 / 200系 / 400系不锈钢企业废不锈钢使用量占比（%）</p></div><span class="tag warn" id="raw-scrap-tag"></span></div>
+        <div id="raw-scrap-chart" class="chart sm"></div>
+      </div>
+      <div class="card fund-card">
+        <div class="fund-head"><div><h4>国产 NPI 产量与库存</h4><p>高镍铁 / 低镍铁实物量（万吨，堆叠）与 NPI 库存（万吨，右轴）</p></div><span class="tag neutral">月度</span></div>
+        <div id="raw-supply-chart" class="chart sm"></div>
+      </div>
+      <div class="card fund-card">
+        <div class="fund-head"><div><h4>镍需求当量与废钢替代</h4><p>300+200系镍需求当量、扣减废钢后的原生镍需求、废钢替代量（万吨）</p></div><span class="tag copper">估算</span></div>
+        <div id="raw-demand-chart" class="chart sm"></div>
+      </div>
+    </div>
+    <div class="logic-note" id="raw-note"></div>
+  </section>
+
+  <!-- FUNDAMENTALS -->
+  <section id="fundamentals" class="section">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title"><span class="sec-no">05 / FUNDAMENTALS</span><h2>基本面驾驶舱</h2></div>
+        <div class="sec-sub">数据来自《铬镍不锈数据库》，按日/周/月频率展示产业链价格、成本利润、库存与供给</div>
+      </div>
+      <span class="hint">带「滞后」标记的指标请结合最新周报/日报更新使用</span>
+    </div>
+    <div class="snap-row" id="fund-snap"></div>
+    <div class="fund-grid">
+      <div class="card fund-card">
+        <div class="fund-head"><div><h4>不锈钢：现货、拟合成本与利润率</h4><p>304/2B 无锡现货 vs 300 系冷轧现金成本（元/吨）</p></div><span class="tag copper" id="fund-cost-tag"></span></div>
+        <div id="fund-cost-chart" class="chart sm"></div>
+      </div>
+      <div class="card fund-card">
+        <div class="fund-head"><div><h4>铬系：高碳铬铁价格与成本利润</h4><p>内蒙高碳铬铁价格 vs 北方生产成本（元/吨）</p></div><span class="tag bear" id="fund-fecr-tag"></span></div>
+        <div id="fund-fecr-chart" class="chart sm"></div>
+      </div>
+      <div class="card fund-card">
+        <div class="fund-head"><div><h4>镍系：高镍铁价格与成本利润</h4><p>高镍铁到厂价 vs 北方/南方成本（元/镍点）</p></div><span class="tag bull" id="fund-npi-tag"></span></div>
+        <div id="fund-npi-chart" class="chart sm"></div>
+      </div>
+      <div class="card fund-card">
+        <div class="fund-head"><div><h4>库存：不锈钢社会库存与铬矿港口库存</h4><p>300 系不锈钢周度库存（万吨）· 铬矿港口库存（万吨）</p></div><span class="tag warn">部分滞后</span></div>
+        <div id="fund-inv-chart" class="chart sm"></div>
+      </div>
+      <div class="card fund-card">
+        <div class="fund-head"><div><h4>供给：不锈钢 300 系月产与镍铁供应</h4><p>300 系粗钢月产量（万吨）· 中国 NPI 金属量 + 镍铁进口金属量（吨）</p></div><span class="tag neutral">月度</span></div>
+        <div id="fund-monthly-chart" class="chart sm"></div>
+      </div>
+      <div class="card fund-card">
+        <div class="fund-head"><div><h4>铬矿港口库存季节性</h4><p>2024 / 2025 / 2026 年港口库存（万吨）</p></div><span class="tag copper">季节性</span></div>
+        <div id="fund-chrome-chart" class="chart sm"></div>
+      </div>
+    </div>
+    <div class="matrix" id="matrix"></div>
+  </section>
+
+  <!-- PORTFOLIO -->
+  <section id="portfolio" class="section">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title"><span class="sec-no">06 / PORTFOLIO & RISK</span><h2>回测总览与风控</h2></div>
+        <div class="sec-sub">各策略子账户等权组合，展示分散化后的净值曲线与关键风险指标</div>
+      </div>
+    </div>
+    <div class="bt-grid">
+      <div class="card chart-card">
+        <div class="chart-title">策略组合净值曲线 <span class="hint">起点 = 1.0 · 2020-07 / 滚动区间</span></div>
+        <div id="portfolio-chart" class="chart lg"></div>
+        <div id="portfolio-stats" class="stats-strip" style="grid-template-columns:repeat(6,1fr)"></div>
+      </div>
+      <div class="card card-pad">
+        <div style="font-size:13px;font-weight:650;margin-bottom:8px">策略横向对比</div>
+        <div style="overflow-x:auto"><table class="compare" id="compare-table"></table></div>
+        <div class="hint" style="margin-top:8px">注：跨月主力—次主力价差策略扣除双边成本后历史表现偏弱，仅作监控与风险提示，未纳入组合；详见「跨月套利」模块。</div>
+      </div>
+    </div>
+    <div class="risk-grid">
+      <div class="card risk">
+        <h4>合约与执行参数</h4>
+        <ul>
+          <li>不锈钢 SS：5 吨/手，最小变动 5 元/吨（25 元/手），保证金按 10% 估算</li>
+          <li>沪镍 NI：1 吨/手，最小变动 10 元/吨，保证金按 10% 估算</li>
+          <li>跨月按「主力 1 手 + 次主力 1 手」配对；无风险窗口 = 远月升水覆盖资金+仓储+交割成本</li>
+          <li>单边成本 3bp/边；跨月验证成本 SS 10 元/吨、NI 50 元/吨（双边合计，含滑点手续费）</li>
+        </ul>
+      </div>
+      <div class="card risk">
+        <h4>回测假设与数据口径</h4>
+        <ul>
+          <li>信号使用 t 日收盘及之前数据，收益从 t+1 日开始；期货使用新浪主力连续/全合约日线</li>
+          <li>主力/次主力按 5 日平均持仓量识别；无风险窗口采用年化持有成本 SS 7.0%、NI 6.0%，另加交割一次性成本</li>
+          <li>现货截至口径见右上角；不锈钢周度库存源表更新至 2026-07-03，超过 28 天后库存因子自动置 0</li>
+          <li>300 系成本在源表止于 2026-05 后采用 NPI/铬铁拟合延伸（R²≈0.98），仅作估值锚</li>
+        </ul>
+      </div>
+      <div class="card risk">
+        <h4>主要风险提示</h4>
+        <ul>
+          <li>价差策略存在逼仓、交割规则变化、流动性骤降导致无法平仓的风险</li>
+          <li>NPI—镍折算价差受印尼产能扩张影响呈结构性下移，历史分位不宜简单外推</li>
+          <li>成本价差法采用产业简化公式：SS 合理价 = 8%×NI + 0.36×高碳铬铁 + 2600 元/吨其他成本；若实际镍含量、铬铁单耗或加工费变化，合理价与成本价差中枢将整体平移</li>
+          <li>本系统为量化研究工具，不构成投资建议；实盘需结合仓位管理与压力测试</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">
+    <div>数据源：用户提供《铬镍不锈数据库-202612.22.xlsx》 + 新浪财经期货行情（akshare）；原料结构含 Mysteel 废钢使用占比与国产镍铁产量。<br>本页面为离线自包含 HTML，可重新运行 <code>python main.py --update</code> 生成最新版本。</div>
+    <div style="text-align:right">生成时间 <span id="gen-time" class="num"></span><br>仅供研究参考 · 不构成投资建议</div>
+  </div>
+</main>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>/*__ECHARTS__*/</script>
+<script>/*__APP_JS__*/</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>镍全产业链图谱</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">Ni</div>
+      <div>
+        <div class="eyebrow">NICKEL VALUE CHAIN · 2026</div>
+        <h1>镍全产业链图谱</h1>
+        <p class="subtitle">从镍矿到终端需求 · 点击任一产品查看生产工艺与历史价格</p>
+      </div>
+    </div>
+    <div class="top-stats">
+      <div class="stat"><span class="stat-num" id="stat-nodes">—</span><span class="stat-label">产业节点</span></div>
+      <div class="stat"><span class="stat-num" id="stat-series">—</span><span class="stat-label">价格 / 指标序列</span></div>
+      <div class="stat"><span class="stat-num" id="stat-start">—</span><span class="stat-label">数据起点</span></div>
+      <div class="stat"><span class="stat-num" id="stat-updated">—</span><span class="stat-label">最新更新</span></div>
+    </div>
+  </header>
+
+  <section class="toolbar">
+    <div class="legend">
+      <span class="legend-label">产业链阶段</span>
+      <button class="legend-chip active" data-stage="all"><i style="background:#24302F"></i>全部</button>
+      <button class="legend-chip" data-stage="1"><i style="background:#B46232"></i>资源端</button>
+      <button class="legend-chip" data-stage="2"><i style="background:#1E5B54"></i>冶炼 / 中间品</button>
+      <button class="legend-chip" data-stage="3"><i style="background:#3D6E8C"></i>材料加工</button>
+      <button class="legend-chip" data-stage="4"><i style="background:#6B7A3A"></i>终端需求</button>
+    </div>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" class="search-icon"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
+      <input id="search" type="search" placeholder="搜索产品 / 工艺，如 MHP、硫酸镍、AOD" autocomplete="off">
+      <button id="clearSearch" class="clear-btn" title="清空">×</button>
+    </div>
+  </section>
+
+  <div class="map-scroll">
+    <div class="chain-map" id="chainMap">
+      <svg id="linkLayer" class="link-layer" xmlns="http://www.w3.org/2000/svg"></svg>
+      <section class="stage" data-stage="1">
+        <div class="stage-head" style="--c:#B46232"><div class="stage-no">01</div><div><h2>资源端</h2><p>镍矿 · 辅料</p></div></div>
+        <div class="nodes" id="nodes-stage1"></div>
+      </section>
+      <section class="stage" data-stage="2">
+        <div class="stage-head" style="--c:#1E5B54"><div class="stage-no">02</div><div><h2>冶炼 / 中间品</h2><p>镍铁 · 高冰镍 · MHP · 纯镍</p></div></div>
+        <div class="nodes" id="nodes-stage2"></div>
+      </section>
+      <section class="stage" data-stage="3">
+        <div class="stage-head" style="--c:#3D6E8C"><div class="stage-no">03</div><div><h2>材料加工</h2><p>不锈钢 · 硫酸镍 · 正极</p></div></div>
+        <div class="nodes" id="nodes-stage3"></div>
+      </section>
+      <section class="stage" data-stage="4">
+        <div class="stage-head" style="--c:#6B7A3A"><div class="stage-no">04</div><div><h2>终端需求</h2><p>不锈钢 · 电池 · 合金电镀</p></div></div>
+        <div class="nodes" id="nodes-stage4"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="insights">
+    <div class="insight">
+      <div class="insight-kicker">STAINLESS CHAIN</div>
+      <h3>不锈钢链：成本与配方弹性</h3>
+      <p>高镍铁、废不锈钢、高碳铬铁三者决定 304 成本。钢厂会在 NPI、废钢与纯镍之间动态切换，废钢比例上升会挤压原生镍需求。</p>
+      <div class="insight-metrics" id="insight-stainless"></div>
+    </div>
+    <div class="insight">
+      <div class="insight-kicker">BATTERY CHAIN</div>
+      <h3>电池链：中间品到三元正极</h3>
+      <p>MHP 与高冰镍是电池镍的关键中间品，经过硫酸镍、前驱体、正极进入动力/储能/消费电池；高镍化提升单耗，但磷酸铁锂路线形成竞争。</p>
+      <div class="insight-metrics" id="insight-battery"></div>
+    </div>
+    <div class="insight">
+      <div class="insight-kicker">PRICE ANCHORS</div>
+      <h3>价格锚与数据说明</h3>
+      <p>直接价格序列覆盖镍矿、NPI、FENI、纯镍、304 不锈钢、废钢与铬系；高冰镍、MHP、硫酸镍及终端暂无公开长周期报价，以沪镍或产量指标作为代理，节点内已明确标注。</p>
+      <div class="insight-metrics" id="insight-data"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>数据来源：用户《镍系源数据-24.07.31.xlsx》 · 数据库日度/月度序列 · 新浪财经 akshare · SMM / Mysteel / 卓创公开信息</span>
+    <span>双击页面空白处关闭详情 · 点击节点查看工艺与历史价格</span>
+  </footer>
+</div>
+
+<div id="drawerMask" class="drawer-mask"></div>
+<aside id="drawer" class="drawer" aria-hidden="true">
+  <button id="drawerClose" class="drawer-close" aria-label="关闭">×</button>
+  <div id="drawerContent" class="drawer-content"></div>
+</aside>
+
+<script>/*__ECHARTS__*/</script>
+<script>/*__DATA__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>
