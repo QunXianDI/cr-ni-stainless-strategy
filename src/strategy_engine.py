@@ -18,6 +18,8 @@ import pandas as pd
 
 from calendar_engine import build_calendar_v2
 
+import db
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 OUT_DIR = ROOT / "output"
@@ -130,13 +132,13 @@ def count_trades(pos: pd.Series) -> int:
 # 数据装载
 # ----------------------------------------------------------------------------
 def load_inputs():
-    daily = pd.read_csv(DATA_DIR / "fundamentals_daily.csv", parse_dates=["date"]).sort_values("date")
-    weekly = pd.read_csv(DATA_DIR / "fundamentals_weekly.csv", parse_dates=["date"]).sort_values("date")
-    monthly = pd.read_csv(DATA_DIR / "fundamentals_monthly.csv", parse_dates=["date"]).sort_values("date")
-    cont = pd.read_csv(DATA_DIR / "futures_continuous.csv", parse_dates=["date"]).sort_values(["product", "date"])
-    contracts = pd.read_csv(DATA_DIR / "futures_contracts.csv", parse_dates=["date"]).sort_values(["product", "contract", "date"])
-    rt = pd.read_csv(DATA_DIR / "futures_realtime.csv")
-    snap = json.loads((DATA_DIR / "latest_snapshot.json").read_text(encoding="utf-8"))
+    daily = db.read_table_or_csv("fundamentals_daily", DATA_DIR / "fundamentals_daily.csv", parse_dates=["date"]).sort_values("date")
+    weekly = db.read_table_or_csv("fundamentals_weekly", DATA_DIR / "fundamentals_weekly.csv", parse_dates=["date"]).sort_values("date")
+    monthly = db.read_table_or_csv("fundamentals_monthly", DATA_DIR / "fundamentals_monthly.csv", parse_dates=["date"]).sort_values("date")
+    cont = db.read_table_or_csv("futures_continuous", DATA_DIR / "futures_continuous.csv", parse_dates=["date"]).sort_values(["product", "date"])
+    contracts = db.read_table_or_csv("futures_contracts", DATA_DIR / "futures_contracts.csv", parse_dates=["date"]).sort_values(["product", "contract", "date"])
+    rt = db.read_table_or_csv("futures_realtime", DATA_DIR / "futures_realtime.csv")
+    snap = db.read_document_or_json("latest_snapshot", DATA_DIR / "latest_snapshot.json")
 
     # 不同指标更新日期不同（部分到12-11、部分到12-09），先短期前值填充再合成
     daily = daily.sort_values("date").reset_index(drop=True)
@@ -834,7 +836,7 @@ def _align_returns(series_dict):
 def build_rawmix(cont, daily, monthly):
     """镍系原料性价比与不锈钢用料结构模块。"""
     raw_path = DATA_DIR / "fundamentals_rawmix.csv"
-    rm = pd.read_csv(raw_path, parse_dates=["date"]).sort_values("date")
+    rm = db.read_table_or_csv("fundamentals_rawmix", raw_path, parse_dates=["date"]).sort_values("date")
     # 日度：NPI / FENI / 纯镍折算价与替代价差
     ni = cont[cont["product"] == "NI"][["date", "close"]].rename(columns={"close": "ni_close"}).sort_values("date")
     # 以沪镍交易日为骨架，NPI/FENI 等现货缺失日按前值填充，保证纯镍价格与期货同步更新
@@ -1117,6 +1119,9 @@ def main():
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     print(f"已输出 {out_path} ({out_path.stat().st_size/1e6:.2f} MB)")
+    if db.enabled():
+        db.write_document("strategy_data", result)
+        print("[db] 已同步 strategy_data 到 PostgreSQL")
 
     # 控制台摘要
     for p in ["SS", "NI"]:

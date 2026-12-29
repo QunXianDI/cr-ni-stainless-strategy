@@ -13,6 +13,8 @@ import numpy as np
 import openpyxl
 import pandas as pd
 
+import db
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 EXCEL_PATH = DATA_DIR / "铬镍不锈数据库-202612.22.xlsx"
@@ -397,6 +399,9 @@ def main():
 
     with open(DATA_DIR / "latest_snapshot.json", "w", encoding="utf-8") as f:
         json.dump(latest, f, ensure_ascii=False, indent=2)
+
+    if db.enabled():
+        db.sync_fundamentals(daily, weekly, monthly, rawmix, latest)
 
     print("daily   :", daily.shape, daily["date"].min().date(), "->", daily["date"].max().date())
     print("weekly  :", weekly.shape)

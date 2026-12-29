@@ -15,6 +15,8 @@ from pathlib import Path
 import akshare as ak
 import pandas as pd
 
+import db
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 
@@ -113,6 +115,9 @@ def main(refresh_realtime: bool = False) -> None:
         print(f"已更新实时快照 {rt_path.name}: {len(rt)} 个合约")
     except Exception as exc:
         print(f"实时快照抓取失败（保留旧缓存）: {exc}")
+
+    if db.enabled():
+        db.sync_futures()
 
 
 if __name__ == "__main__":

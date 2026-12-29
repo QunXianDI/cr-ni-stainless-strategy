@@ -7,6 +7,8 @@ import numpy as np
 import openpyxl
 import pandas as pd
 
+import db
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output"
 WORKBOOK = Path(
@@ -45,12 +47,12 @@ def workbook_monthly(sheet: str, col: int, ndigits: int = 1):
 
 
 def db_daily():
-    df = pd.read_csv(ROOT / "data/fundamentals_daily.csv", parse_dates=["date"])
+    df = db.read_table_or_csv("fundamentals_daily", ROOT / "data/fundamentals_daily.csv", parse_dates=["date"])
     return df.set_index("date").sort_index()
 
 
 def futures_continuous():
-    df = pd.read_csv(ROOT / "data/futures_continuous.csv", parse_dates=["date"])
+    df = db.read_table_or_csv("futures_continuous", ROOT / "data/futures_continuous.csv", parse_dates=["date"])
     return df
 
 
@@ -144,7 +146,7 @@ def build_series():
         monthly_points(daily["cr_ore_tianjin"], 1),
         "SMM · 数据库日度",
     )
-    mon = pd.read_csv(ROOT / "data/fundamentals_monthly.csv", parse_dates=["date"])
+    mon = db.read_table_or_csv("fundamentals_monthly", ROOT / "data/fundamentals_monthly.csv", parse_dates=["date"])
     m = mon.dropna(subset=["ss_out_300"]).set_index("date")["ss_out_300"] / 10000.0
     m.index = m.index + pd.offsets.MonthEnd(0)
     add(
@@ -676,6 +678,9 @@ def main():
     )
     target = OUT / "nickel_chain.html"
     target.write_text(html, encoding="utf-8")
+    if db.enabled():
+        db.write_document("nickel_chain", data)
+        print("[db] 已同步 nickel_chain 到 PostgreSQL")
     print("written", target, round(target.stat().st_size / 1024), "KB")
     print("series:", ", ".join(f"{k}:{len(v['points'])}" for k, v in series.items()))
 
